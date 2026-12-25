@@ -61,4 +61,4 @@ If you work with real-world bank exports that have overlapping monthly downloads
 
 - Made with AI tools and verified locally with Python 3.12 unit tests.
 - Summarizes existing CSV files only; not financial, tax, or bookkeeping advice.
-- Licensed under the MIT License (see `LICENSE`).
+- Free to use, not to resell (see `LICENSE`).

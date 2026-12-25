@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bank_csv_lite.py — Zero-dependency single-file bank CSV monthly summary (MIT).
+"""bank_csv_lite.py — Zero-dependency single-file bank CSV monthly summary. (c) 2026 FABROQ LLC, free to use, not to resell.
 
 Reads one UTF-8 CSV with columns (date, description, amount), parses YYYY-MM-DD
 dates and signed Decimal amounts, applies simple case-insensitive substring
