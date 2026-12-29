@@ -77,6 +77,13 @@ class TestBankCsvLite(unittest.TestCase):
             self.assertEqual(str(r["monthly"]["2026-01"]["outflow"]), "5.20")
             self.assertEqual(str(r["monthly"]["2026-01"]["inflow"]), "1200.00")
 
+    def test_rejected_rows_carry_the_line_of_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "lines.csv"
+            for text, lines in (("\n2026-01-03,Pay,1,200.00\n", [3]), ('2026-01-02,"two\nlines",-1.00\n2026-01-03,Pay,1,200.00\n', [4]), (",,,1200.00\n,,,memo\n", [2, 3])):
+                f.write_text("date,description,amount\n" + text, encoding="utf-8")
+                self.assertEqual([n for n, _ in bcl.summarize_csv(f, [])["rejected"]], lines, text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -59,15 +59,19 @@ def summarize_csv(
         if missing:
             raise ValueError(f"Missing required column(s): {', '.join(missing)}")
 
-        for line_no, row in enumerate(reader, start=2):
+        heads, next_line = reader.fieldnames, reader.line_num + 1
+        for cells in reader.reader:
+            # A quoted text may span several lines: the number is that of the line where the row begins.
+            line_no, next_line = next_line, reader.reader.line_num + 1
+            row = dict(zip(heads, cells))
             raw_date = (row.get(date_col) or "").strip()
             raw_desc = (row.get(desc_col) or "").strip()
             raw_amt = (row.get(amt_col) or "").strip()
-            if not raw_date and not raw_desc and not raw_amt:
-                continue
-            if any((cell or "").strip() for cell in row.get(None) or []):
+            if any(cell.strip() for cell in cells[len(heads):]):
                 # An amount such as 1,200.00 without quotes falls into two cells and would count as 1.
                 rejected.append((line_no, "more cells than headings (an amount with a comma needs quotes)"))
+                continue
+            if not raw_date and not raw_desc and not raw_amt:
                 continue
             try:
                 dt = datetime.strptime(raw_date, "%Y-%m-%d")
