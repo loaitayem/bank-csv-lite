@@ -65,6 +65,10 @@ def summarize_csv(
             raw_amt = (row.get(amt_col) or "").strip()
             if not raw_date and not raw_desc and not raw_amt:
                 continue
+            if any((cell or "").strip() for cell in row.get(None) or []):
+                # An amount such as 1,200.00 without quotes falls into two cells and would count as 1.
+                rejected.append((line_no, "more cells than headings (an amount with a comma needs quotes)"))
+                continue
             try:
                 dt = datetime.strptime(raw_date, "%Y-%m-%d")
             except ValueError:

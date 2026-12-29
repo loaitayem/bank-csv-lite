@@ -68,6 +68,15 @@ class TestBankCsvLite(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("Usable rows: 0", buf.getvalue())
 
+    def test_an_unquoted_thousands_comma_is_rejected_not_counted_as_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "comma.csv"
+            f.write_text('date,description,amount\n2026-01-03,Rent,-1,200.00\n2026-01-04,Bus,-3.20\n2026-01-05,Pay,"1,200.00"\n2026-01-06,Tea,-2.00,\n', encoding="utf-8")
+            r = bcl.summarize_csv(f, [])
+            self.assertEqual([n for n, _ in r["rejected"]], [2])
+            self.assertEqual(str(r["monthly"]["2026-01"]["outflow"]), "5.20")
+            self.assertEqual(str(r["monthly"]["2026-01"]["inflow"]), "1200.00")
+
 
 if __name__ == "__main__":
     unittest.main()
