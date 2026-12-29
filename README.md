@@ -46,17 +46,6 @@ Example output on `examples/checking-sample.csv`:
 python3 -I -m unittest discover -s tests
 ```
 
-## Need multi-file overlap removal, split debit/credit columns, or budget limits?
-
-`bank-csv-lite` is intentionally minimal (single UTF-8 file, `YYYY-MM-DD`, signed single amount column, substring rules only).
-
-If you work with real-world bank exports that have overlapping monthly downloads, separate debit/credit columns, European decimal commas (`cp1252`/`utf-16`), regex rules, transfer ignores, budget limit tracking, or formula-safe CSV exports, see the full local kit:
-
-- **Bank CSV to Monthly Budget Report ($14, instant download):**
-  - Payhip: https://payhip.com/b/DxPfZ
-  - Gumroad: https://loaitayem.gumroad.com/l/ypjah
-- **Need a messy CSV cleaned for you ($25 flat, up to 50,000 rows / 2 MB)?** Fixed-price One-File CSV Cleanup (cleaned UTF-8 CSV + isolated rejects + duplicate audit report privately by email within 2 business days; static non-personal/redacted exports only, AI-assisted deterministic Python workflow, 14-day fix-or-refund guarantee): https://payhip.com/b/HNqL6 (or DIY offline `$5` CLI: https://payhip.com/b/x6Qqh).
-
 ## Notes & license
 
 - Made with AI tools and verified locally with Python 3.12 unit tests.
