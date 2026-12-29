@@ -68,6 +68,30 @@ class TestBankCsvLite(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("Usable rows: 0", buf.getvalue())
 
+    def test_an_unquoted_thousands_comma_is_rejected_not_counted_as_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "comma.csv"
+            f.write_text('date,description,amount\n2026-01-03,Rent,-1,200.00\n2026-01-04,Bus,-3.20\n2026-01-05,Pay,"1,200.00"\n2026-01-06,Tea,-2.00,\n', encoding="utf-8")
+            r = bcl.summarize_csv(f, [])
+            self.assertEqual([n for n, _ in r["rejected"]], [2])
+            self.assertEqual(str(r["monthly"]["2026-01"]["outflow"]), "5.20")
+            self.assertEqual(str(r["monthly"]["2026-01"]["inflow"]), "1200.00")
+
+    def test_rejected_rows_carry_the_line_of_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "lines.csv"
+            for text, lines in (("\n2026-01-03,Pay,1,200.00\n", [3]), ('2026-01-02,"two\nlines",-1.00\n2026-01-03,Pay,1,200.00\n', [4]), (",,,1200.00\n,,,memo\n", [2, 3])):
+                f.write_text("date,description,amount\n" + text, encoding="utf-8")
+                self.assertEqual([n for n, _ in bcl.summarize_csv(f, [])["rejected"]], lines, text)
+
+    def test_a_short_row_does_not_take_the_amount_of_another_column(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "twice.csv"
+            for end in ("", ","):
+                f.write_text("date,description,amount,amount\n2026-01-01,Pay,900,50\n2026-01-02,Tea,850" + end + "\n", encoding="utf-8")
+                r = bcl.summarize_csv(f, [])
+                self.assertEqual((r["usable"], [n for n, _ in r["rejected"]], str(r["monthly"]["2026-01"]["net"])), (1, [3], "50.00"))
+
 
 if __name__ == "__main__":
     unittest.main()
