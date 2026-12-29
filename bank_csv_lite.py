@@ -64,6 +64,8 @@ def summarize_csv(
             # A quoted text may span several lines: the number is that of the line where the row begins.
             line_no, next_line = next_line, reader.reader.line_num + 1
             row = dict(zip(heads, cells))
+            for head in heads[len(cells):]:
+                row[head] = None
             raw_date = (row.get(date_col) or "").strip()
             raw_desc = (row.get(desc_col) or "").strip()
             raw_amt = (row.get(amt_col) or "").strip()

@@ -84,6 +84,14 @@ class TestBankCsvLite(unittest.TestCase):
                 f.write_text("date,description,amount\n" + text, encoding="utf-8")
                 self.assertEqual([n for n, _ in bcl.summarize_csv(f, [])["rejected"]], lines, text)
 
+    def test_a_short_row_does_not_take_the_amount_of_another_column(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "twice.csv"
+            for end in ("", ","):
+                f.write_text("date,description,amount,amount\n2026-01-01,Pay,900,50\n2026-01-02,Tea,850" + end + "\n", encoding="utf-8")
+                r = bcl.summarize_csv(f, [])
+                self.assertEqual((r["usable"], [n for n, _ in r["rejected"]], str(r["monthly"]["2026-01"]["net"])), (1, [3], "50.00"))
+
 
 if __name__ == "__main__":
     unittest.main()
